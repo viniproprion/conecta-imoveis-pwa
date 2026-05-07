@@ -1,0 +1,128 @@
+A implementação do funil ficou muito boa — agora está completo (Agenda / Condicionados / Reprovados / Aprovados).
+
+Mas antes de avançar para novas features, quero fazer alguns ajustes de comportamento e UX para deixar isso realmente utilizável no dia a dia.
+
+---
+
+## ✅ 1. TRAVAR COMPLEXIDADE NO "APROVADOS"
+
+Hoje já tem muitos campos:
+
+* valor aprovado
+* valor negociado
+* comissão
+* correspondente
+* imóvel
+
+👉 isso já é o limite ideal
+
+### Ajuste:
+
+* NÃO adicionar mais campos aqui
+* manter tudo opcional
+* manter edição rápida (sem formulário pesado)
+
+---
+
+## ✅ 2. AJUSTAR CICLO DE STATUS (IMPORTANTE)
+
+Hoje o ciclo está longo demais:
+
+Lead → Contato → Negociação → Condicionado → Reprovado → Aprovado → Fechado → Perdido
+
+👉 isso pode confundir no uso real
+
+### Quero simplificar:
+
+* manter o ciclo automático só até:
+  👉 Lead → Contato → Negociação
+
+* para os outros:
+  👉 usar botões diretos ou ações específicas
+
+Exemplo:
+
+* botão “Condicionar”
+* botão “Reprovar”
+* botão “Aprovar”
+
+👉 evita o corretor ficar clicando várias vezes até chegar no status certo
+
+---
+
+## ✅ 3. MELHORAR MOVIMENTO ENTRE TABS
+
+Quando mudar status:
+
+👉 o item deve:
+
+* sair imediatamente da tab atual
+* aparecer na tab correta sem delay
+
+(sem precisar refresh manual)
+
+---
+
+## ✅ 4. AGENDA (FOCO NO DIA)
+
+A Agenda precisa ficar ainda mais clara:
+
+* mostrar só:
+
+  * hoje
+  * atrasados
+
+👉 remover poluição visual de itens futuros
+
+---
+
+## ✅ 5. CONDICIONADO / REPROVADO
+
+Pequeno ajuste:
+
+👉 quando clicar em:
+
+* 30 / 60 / 90 dias
+
+fazer:
+
+* feedback visual imediato (ex: botão fica ativo ou muda cor)
+* evitar múltiplos cliques duplicados
+
+---
+
+## ✅ 6. APROVADOS (MELHORIA DE VALOR)
+
+Adicionar no topo:
+
+👉 resumo simples:
+
+* total aprovado
+* total em negociação (valor negociado)
+
+(já existe parcial — garantir consistência visual)
+
+---
+
+## ❌ O QUE NÃO FAZER AGORA
+
+* não adicionar notificações push
+* não criar sistema de mensagens
+* não integrar com WhatsApp diretamente
+* não adicionar relatórios complexos
+
+👉 foco total em usabilidade
+
+---
+
+## 🎯 OBJETIVO AGORA
+
+* deixar o fluxo rápido (1–2 toques por ação)
+* evitar confusão com muitos status
+* transformar isso numa ferramenta que o corretor realmente usa todo dia
+
+---
+
+Se tiver que escolher entre “mais completo” vs “mais simples”:
+
+👉 sempre escolher o mais simples

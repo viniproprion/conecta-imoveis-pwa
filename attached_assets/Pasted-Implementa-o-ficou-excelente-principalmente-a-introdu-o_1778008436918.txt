@@ -1,0 +1,135 @@
+Implementação ficou excelente — principalmente a introdução de Zod, audit log e CSP. Isso já elimina uma classe enorme de problemas reais.
+
+Mas revisando como se fosse produção com tráfego real (e possível ataque), eu faria alguns ajustes finos pra deixar isso realmente sólido:
+
+---
+
+1. Zod — usar `.strict()` foi uma ótima escolha, mas atenção ao comportamento
+
+Hoje você usou `.strict()` (campos extras rejeitados). Isso é seguro, mas pode quebrar evolução futura da API sem versionamento.
+
+Sugestão:
+
+* manter `.strict()` para rotas críticas (auth, financeiro, status)
+* considerar `.strip()` para rotas mais flexíveis (ex: CRM updates)
+
+E principalmente:
+
+* garantir que erros retornem formato consistente (não só primeira mensagem)
+
+---
+
+2. Audit log — muito bem feito, mas precisa de 2 upgrades
+
+Hoje está fire-and-forget (ótimo para não travar request), mas:
+
+Faltando:
+
+* salvar também `before` e `after` (diff ou snapshot parcial)
+* incluir `ip` e `user_agent`
+
+Exemplo ideal:
+{
+user_id,
+action,
+entity,
+entity_id,
+before,
+after,
+ip,
+user_agent,
+created_at
+}
+
+Sem isso, você sabe *que* mudou, mas não *o que* mudou.
+
+---
+
+3. IDOR — validar se está 100% consistente
+
+Você disse que já estava protegido, mas eu validaria especificamente:
+
+* PATCH /crm/:id → sempre filtra por agent_id?
+* DELETE /crm/:id → idem?
+* property_units → garantido que pertence ao property do user?
+
+Esse último é onde normalmente passa bug:
+→ deletar unidade sem validar ownership indireto
+
+---
+
+4. CSP — está bom, mas cuidado com frontend
+
+Com CSP ativado, validar:
+
+* Vite/HMR em dev não quebra
+* chamadas para API estão em connectSrc
+* qualquer uso de CDN (fonts, imagens externas) está liberado
+
+Se não, vai começar a “quebrar silenciosamente” no browser.
+
+---
+
+5. updated_at — ótimo que já preparou
+
+Sugestão importante:
+
+* já garantir que toda mutation atualiza esse campo automaticamente
+
+Mesmo sem usar agora, evita inconsistência futura.
+
+---
+
+6. Bug do imovel_tipo — esse foi crítico
+
+Boa correção, mas eu faria um ajuste estrutural:
+
+Hoje frontend e backend têm listas separadas → risco de divergência de novo.
+
+Melhor:
+
+* centralizar enums (ex: shared/constants ou via OpenAPI/Zod exportado)
+
+---
+
+7. Audit log — cuidado com dados sensíveis
+
+Antes de expandir:
+
+* garantir que NÃO está logando:
+
+  * senhas
+  * tokens
+  * dados sensíveis desnecessários
+
+---
+
+8. Segurança que ainda falta (próximo passo)
+
+Agora que base está sólida, eu colocaria na fila:
+
+* CSRF protection (se usar cookies de sessão)
+* proteção contra brute force em login (por user + IP)
+* timeout de sessão (idle timeout)
+
+---
+
+Resumo direto:
+
+Você saiu de:
+→ app funcional
+
+para:
+→ app com segurança real de backend
+
+Mas com esses ajustes, você chega em:
+→ app preparado para produção sem sustos
+
+---
+
+Confirma pra mim:
+
+* audit log com before/after + ip/user_agent você quer implementar agora ou depois?
+* quer que eu valide contigo possíveis pontos de IDOR indireto (principalmente units)?
+
+Se estiver de acordo, seguimos refinando nesses pontos.

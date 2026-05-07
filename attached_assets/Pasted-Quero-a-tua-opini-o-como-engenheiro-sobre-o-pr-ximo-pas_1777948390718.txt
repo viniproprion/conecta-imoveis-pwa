@@ -1,0 +1,98 @@
+Quero a tua opinião como engenheiro sobre o próximo passo do projeto, considerando tudo o que já foi implementado até agora.
+
+Estado atual do sistema:
+
+Backend está sólido (auth, segurança, CORS, sessões, etc)
+CRUD de imóveis completo
+Campos novos já implementados: rooms, sale_status (disponibilidade), has_balcony
+CRM leve (agenda do corretor) já existe no backend
+Módulo de ágio completo no backend
+AuthContext já corrigido (separação do useAuth)
+
+Agora quero seguir para o frontend e produto, e preciso que me digas o que TU farias na prática.
+
+Objetivo do produto:
+Ligar construtores e corretores.
+O corretor:
+
+Vê todos os imóveis disponíveis
+Usa o CRM como agenda (não queremos guardar dados sensíveis de clientes)
+Pode anunciar ágio (produto muito usado entre corretores)
+
+Pontos importantes do CRM:
+
+Não é um CRM completo
+É só uma agenda de negócios
+Sem dados sensíveis (cliente fica no WhatsApp)
+Tem campo de “correspondente” (corretor pode ter vários)
+
+Pontos importantes do Ágio:
+
+Muito focado em: setor e valor
+Resto o corretor resolve no WhatsApp
+1 imagem por ágio (leve, sem pesar o sistema)
+Pode ter quartos e varanda (opcional)
+
+Agora o que eu quero que analises:
+
+Ordem de implementação no frontend
+O que tu farias primeiro:
+Finalizar criação de imóveis (UX completa em uma página)
+Página do CRM (agenda)
+Página de ágio
+Landing page + login
+
+Quero a tua ordem ideal baseada em produto, não só técnica.
+
+UX da criação de imóveis
+Confirma se faz sentido esta decisão:
+Tudo em uma única página (sem etapas)
+Já escolher:
+quartos
+disponibilidade
+varanda (opcional)
+
+Isso resolve o problema atual onde só dá para definir depois.
+
+CRM (agenda do corretor)
+Confirma se o modelo está correto:
+Lista simples de itens
+Status (lead, contato, negociação, etc)
+Data de próxima ação
+Correspondente
+Notas
+
+Sem:
+
+dados de cliente
+sem complexidade
+
+Quero saber se isso é suficiente para gerar retenção.
+
+Página de Ágio
+Quero tua opinião sobre:
+Listagem estilo cards
+Form simples
+1 imagem (leve)
+Foco em:
+valor
+setor
+quartos
+varanda
+
+Isso está alinhado com uso real de corretores?
+
+Landing page
+Vou usar a mesma rota “/”:
+Se logado → dashboard
+Se não → landing + login
+
+Confirma se isso é a melhor decisão para agora (MVP).
+
+O que tu NÃO faria agora
+Quero que me digas o que evitar:
+coisas que parecem boas mas são perda de tempo neste momento
+
+Se achares que estou a ir na direção errada em algum ponto, diz direto.
+
+Quero uma análise prática, como se fosses tu a tomar as decisões do produto agora.

@@ -1,0 +1,86 @@
+Apply same conditional unit generator logic to EditProperty:
+
+1. Use property.property_type
+
+Instead of local propertyType state, use:
+
+const type = property?.property_type
+2. Replace generator UI with conditional rendering
+{type === "house" || type === "duplex" ? (
+  <div className="bg-gray-50 border border-gray-200 rounded p-4 space-y-3">
+    <h3 className="text-sm font-semibold text-gray-700">Gerar unidades</h3>
+
+    <div className="grid grid-cols-2 gap-3">
+      <div>
+        <label className={labelClass}>Quantidade</label>
+        <input
+          type="number"
+          value={quantidade}
+          onChange={e => setQuantidade(e.target.value)}
+          min="1"
+          className={inputClass}
+        />
+      </div>
+
+      <div>
+        <label className={labelClass}>Quartos</label>
+        <input
+          type="number"
+          value={quartosPorUnidade}
+          onChange={e => setQuartosPorUnidade(e.target.value)}
+          min="1"
+          className={inputClass}
+        />
+      </div>
+    </div>
+  </div>
+) : type === "apartment" ? (
+  <div className="bg-gray-50 border border-gray-200 rounded p-4 space-y-3">
+    <h3 className="text-sm font-semibold text-gray-700">Gerar unidades</h3>
+
+    <div className="grid grid-cols-3 gap-3">
+      <div>
+        <label className={labelClass}>Pavimentos</label>
+        <input
+          type="number"
+          value={pavimentos}
+          onChange={e => setPavimentos(e.target.value)}
+          min="1"
+          className={inputClass}
+        />
+      </div>
+
+      <div>
+        <label className={labelClass}>Unid./andar</label>
+        <input
+          type="number"
+          value={unidadesPorAndar}
+          onChange={e => setUnidadesPorAndar(e.target.value)}
+          min="1"
+          className={inputClass}
+        />
+      </div>
+
+      <div>
+        <label className={labelClass}>Torres</label>
+        <input
+          type="text"
+          value={torres}
+          onChange={e => setTorres(e.target.value)}
+          placeholder="A,B"
+          className={inputClass}
+        />
+      </div>
+    </div>
+  </div>
+) : null}
+3. Reuse same generator logic
+
+On generate button:
+
+house → "Casa X"
+duplex → "Duplex X"
+apartment → existing logic
+4. Keep existing units intact
+
+DO NOT auto-delete units unless user explicitly chooses

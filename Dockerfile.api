@@ -1,0 +1,60 @@
+# ─── Stage 1: Builder ─────────────────────────────────────────────────────────
+# Installs all deps and builds the API server bundle with esbuild.
+FROM node:24-alpine AS builder
+
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
+WORKDIR /app
+
+# Copy workspace manifests first — Docker caches this layer until any
+# package.json / lockfile changes, so `pnpm install` only reruns when needed.
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY lib/db/package.json             lib/db/package.json
+COPY lib/api-zod/package.json        lib/api-zod/package.json
+COPY lib/api-spec/package.json       lib/api-spec/package.json
+COPY lib/api-client-react/package.json lib/api-client-react/package.json
+COPY artifacts/api-server/package.json artifacts/api-server/package.json
+
+RUN pnpm install --frozen-lockfile
+
+# Copy full source (libs + api-server)
+COPY lib/      lib/
+COPY artifacts/api-server/ artifacts/api-server/
+COPY tsconfig.json tsconfig.base.json ./
+
+# Build TypeScript composite libs (drizzle schema, zod schemas, api client)
+RUN pnpm run typecheck:libs
+
+# Bundle the API server with esbuild → artifacts/api-server/dist/index.mjs
+RUN pnpm --filter @workspace/api-server run build
+
+# Create a clean production deployment directory:
+# - resolves and copies only production node_modules
+# - includes workspace packages (db, api-zod) that esbuild did NOT externalize
+RUN pnpm deploy --filter @workspace/api-server --prod /prod-api
+
+
+# ─── Stage 2: Production ──────────────────────────────────────────────────────
+FROM node:24-alpine AS production
+
+# Install dumb-init for proper signal handling inside Docker
+RUN apk add --no-cache dumb-init
+
+WORKDIR /app
+
+# Production node_modules from pnpm deploy (no devDeps, no dead code)
+COPY --from=builder /prod-api/node_modules ./node_modules
+
+# esbuild bundle (self-contained ESM, maps to source for --enable-source-maps)
+COPY --from=builder /app/artifacts/api-server/dist ./dist
+
+ENV NODE_ENV=production
+# 64 libuv threads: scrypt + concurrent PG I/O need more than the default 4.
+ENV UV_THREADPOOL_SIZE=64
+
+EXPOSE 8080
+
+# dumb-init forwards SIGTERM to the cluster master, which gracefully drains
+# all workers before exiting (see index.ts shutdown handler).
+ENTRYPOINT ["dumb-init", "--"]
+CMD ["node", "--enable-source-maps", "dist/index.mjs"]

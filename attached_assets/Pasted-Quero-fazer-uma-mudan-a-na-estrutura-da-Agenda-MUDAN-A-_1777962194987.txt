@@ -1,0 +1,159 @@
+Quero fazer uma mudança na estrutura da Agenda.
+
+---
+
+## ❗ MUDANÇA PRINCIPAL
+
+Quero separar a lógica atual e criar uma nova página:
+
+👉 **CLIENTES**
+
+A Agenda deixa de ser onde tudo começa.
+Agora o fluxo começa em **Clientes**.
+
+---
+
+## ✅ NOVA PÁGINA: CLIENTES
+
+Criar uma página/tab chamada:
+
+👉 **Clientes**
+
+---
+
+### Funcionalidade principal:
+
+#### ➕ Adicionar cliente
+
+Ao adicionar um cliente:
+
+* campo principal: nome do cliente
+* (opcional) observação
+
+👉 NÃO pedir data
+
+A data deve ser:
+
+* preenchida automaticamente com a data atual
+* sem o corretor precisar escolher
+
+---
+
+### Dentro de cada cliente:
+
+Mostrar:
+
+* nome do cliente
+* data de criação (automática)
+* correspondente (campo editável)
+
+---
+
+## 🔘 AÇÕES NO CLIENTE (MUITO IMPORTANTE)
+
+Cada cliente deve ter 3 botões grandes e diretos:
+
+* 🟠 Condicionar
+* 🔴 Reprovar
+* 🟢 Aprovar
+
+---
+
+### Comportamento:
+
+Ao clicar:
+
+* Condicionar → vai para tab **Condicionados**
+* Reprovar → vai para tab **Reprovados**
+* Aprovar → vai para tab **Aprovados**
+
+👉 sem precisar editar manualmente
+👉 1 clique = ação completa
+
+---
+
+## 🔁 BOTÕES DE RETORNO (IMPORTANTE)
+
+Dentro das tabs:
+
+### 🟠 Condicionados
+
+* botão:
+
+  * ← Voltar para Clientes
+  * ✅ Aprovar
+
+---
+
+### 🔴 Reprovados
+
+* botão:
+
+  * ← Voltar para Clientes
+  * 🟢 Aprovar
+
+---
+
+### 🟢 Aprovados
+
+* botão:
+
+  * ← Voltar para Clientes
+  * 🔴 Reprovar
+  * 🟠 Condicionar
+
+---
+
+👉 objetivo:
+
+* permitir corrigir fluxo rapidamente
+* evitar que o usuário fique “preso” em um status
+
+---
+
+## 👤 CORRESPONDENTE
+
+Adicionar no cliente:
+
+👉 campo para escrever o correspondente
+
+* texto simples
+* editável a qualquer momento
+
+---
+
+## 🔄 RELAÇÃO COM AGENDA
+
+A Agenda continua existindo, mas:
+
+* passa a ser só para tarefas do dia
+* não é mais onde o cliente é criado
+
+👉 o fluxo correto passa a ser:
+
+Clientes → ação → outras tabs → Agenda (quando tiver data)
+
+---
+
+## ❌ IMPORTANTE
+
+* NÃO pedir muitos campos ao criar cliente
+* NÃO adicionar complexidade
+* NÃO transformar isso em CRM pesado
+
+👉 precisa ser rápido e simples
+
+---
+
+## 🎯 OBJETIVO
+
+* dar um ponto inicial claro para o corretor
+* evitar confusão na Agenda
+* tornar o fluxo mais natural
+* manter velocidade de uso
+
+---
+
+Se tiver dúvida:
+
+👉 priorizar sempre simplicidade e rapidez

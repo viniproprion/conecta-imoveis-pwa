@@ -1,0 +1,88 @@
+Upgrade UI to modern mobile-first app style using Tailwind:
+
+1. Global layout
+
+Wrap all pages with:
+
+max-w-md (mobile centered)
+min-h-screen
+bg-gray-50
+
+Example:
+
+<div className="min-h-screen bg-gray-50 flex justify-center">
+  <div className="w-full max-w-md">
+    {/* conteúdo */}
+  </div>
+</div>
+2. Header (padrão em todas páginas)
+<div className="bg-white sticky top-0 z-10 border-b px-4 py-3 flex items-center justify-between">
+  <h1 className="text-lg font-semibold">Imóveis</h1>
+</div>
+3. Cards (padrão visual)
+
+Substituir blocos por:
+
+<div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+4. Inputs mais modernos
+
+Trocar inputs por:
+
+<input className="w-full bg-gray-100 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+5. Botões padrão app
+
+Primary:
+
+<button className="w-full bg-blue-600 text-white py-3 rounded-xl font-semibold active:scale-95 transition">
+
+Secondary:
+
+<button className="w-full bg-gray-100 text-gray-700 py-3 rounded-xl">
+6. Property Card (MUITO IMPORTANTE)
+
+Deixar assim:
+
+<div className="bg-white rounded-2xl shadow-sm border p-4 space-y-2">
+  <div className="flex justify-between items-start">
+    <h2 className="font-semibold text-gray-800">{title}</h2>
+    <span className="text-xs px-2 py-1 rounded bg-blue-100 text-blue-700">
+      {tipo}
+    </span>
+  </div>
+
+  <p className="text-blue-600 font-semibold">
+    {price ? `R$ ${price}` : "Consultar valor"}
+  </p>
+
+  <p className="text-sm text-gray-500">{city}</p>
+</div>
+7. Botões de status (estilo app)
+<div className="flex gap-2">
+  <button className="flex-1 py-2 rounded-lg bg-green-100 text-green-700 text-xs">
+    Disponível
+  </button>
+  <button className="flex-1 py-2 rounded-lg bg-yellow-100 text-yellow-700 text-xs">
+    Reservado
+  </button>
+  <button className="flex-1 py-2 rounded-lg bg-red-100 text-red-700 text-xs">
+    Vendido
+  </button>
+</div>
+8. Espaçamento geral
+
+Adicionar:
+
+space-y-4 entre blocos
+px-4 em todas telas
+py-4 ou py-6 nas seções
+9. Micro UX (importante)
+
+Adicionar:
+
+active:scale-95 nos botões
+transition em tudo
+hover:bg-gray-50 em listas
+10. Mobile-first
+Nada de layout largo
+Tudo pensado para celular
+Botões grandes (tap fácil)

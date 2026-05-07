@@ -1,0 +1,97 @@
+🔐 Implementação obrigatória — AUTENTICAÇÃO (produção)
+
+Precisamos corrigir dois pontos críticos no fluxo de usuários:
+
+1. 📧 Validação de email no cadastro (obrigatório)
+
+Hoje qualquer email é aceito sem verificação. Isso NÃO pode ir para produção.
+
+Implementar:
+
+Fluxo:
+Usuário se registra
+Sistema:
+cria usuário com status = "pending"
+gera código de verificação (6 dígitos ou token)
+Envia email com código ou link
+Usuário valida
+Só após isso → status = "active"
+Banco (se necessário):
+
+Adicionar campos:
+
+email_verified BOOLEAN DEFAULT false,
+verification_token TEXT,
+verification_expires TIMESTAMP
+Endpoints:
+POST /auth/register
+cria usuário como pending
+gera token
+envia email
+POST /auth/verify-email
+recebe token ou código
+valida
+ativa usuário
+Regras:
+token expira (ex: 15 minutos)
+impedir login se email_verified = false
+permitir reenviar código
+2. 🔑 Esqueci minha senha (recuperação de acesso)
+
+Implementar fluxo completo:
+
+Fluxo:
+Usuário clica "Esqueci minha senha"
+Informa email
+Sistema:
+gera token seguro
+envia link por email
+Usuário abre link
+Define nova senha
+Banco:
+reset_token TEXT,
+reset_token_expires TIMESTAMP
+Endpoints:
+POST /auth/forgot-password
+sempre retorna sucesso (não revelar se email existe)
+gera token se existir
+POST /auth/reset-password
+recebe token + nova senha
+valida token
+atualiza senha
+Regras obrigatórias:
+token expira (15–30 min)
+token só pode ser usado uma vez
+invalidar após uso
+nova senha deve ser hasheada igual login
+3. 📩 Envio de email
+
+Implementar usando serviço confiável:
+
+pode ser SMTP ou API (ex: SendGrid, Resend, etc.)
+criar função única:
+sendEmail(to, subject, html)
+4. 🔐 Segurança obrigatória
+tokens devem ser:
+aleatórios (crypto)
+não previsíveis
+nunca expor se email existe no sistema
+não logar tokens no console
+5. Frontend mínimo
+
+Adicionar:
+
+Tela de verificação de email
+Botão "Reenviar código"
+Tela "Esqueci minha senha"
+Tela "Redefinir senha"
+6. Validação final
+
+Quero ver funcionando:
+
+cadastro → bloqueado até validar email
+login antes da validação → erro
+recuperação de senha completa funcionando
+token expirando corretamente
+
+Se algo não estiver claro, me pergunta antes de implementar.

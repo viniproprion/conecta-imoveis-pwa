@@ -1,0 +1,157 @@
+Implementação obrigatória — PRIORIDADE 1 (segurança + escala)
+Preciso que você implemente os pontos abaixo com atenção total a segurança e consistência do backend. Isso é bloqueante para produção.
+
+1. Validação forte no backend (REMOVER uso de any)
+Corrigir todas as rotas de escrita:
+
+
+POST /crm/items
+
+
+PATCH /crm/items/:id
+
+
+POST /agios
+
+
+PATCH /agios/:id
+
+
+Regras obrigatórias:
+
+
+Números (price, approved_value, commission, etc):
+
+
+devem ser number
+
+
+devem ser ≥ 0
+
+
+
+
+Datas (next_action_date):
+
+
+validar formato ISO ou YYYY-MM-DD
+
+
+
+
+Hora (visit_time):
+
+
+formato obrigatório: HH:MM
+
+
+
+
+Strings:
+
+
+title, sector, etc → limitar tamanho (ex: 255)
+
+
+imovel_tipo → aceitar apenas valores definidos (whitelist)
+
+
+
+
+Arrays/flags (reason_flags):
+
+
+aceitar apenas: rating, scr, idade, prazo, compromissos
+
+
+
+
+❗ Se inválido → retornar 400 com mensagem clara
+
+2. Paginação no CRM (obrigatório para escala)
+Endpoint:
+GET /api/crm/items
+Adicionar suporte a query params:
+
+
+page (default: 1)
+
+
+limit (default: 20, max: 50)
+
+
+Alterar service para:
+
+
+usar LIMIT e OFFSET
+
+
+manter ordenação atual
+
+
+Resposta deve incluir:
+{  "success": true,  "data": [...],  "pagination": {    "page": 1,    "limit": 20,    "total": X,    "pages": X  }}
+
+3. Segurança no agioService (defesa em profundidade)
+Hoje a verificação de dono está só na rota.
+Corrigir no service:
+
+
+updateAgio
+
+
+deleteAgio
+
+
+Adicionar agentId como parâmetro obrigatório e usar:
+WHERE id = $1 AND agent_id = $2
+Se não encontrar → retornar erro (404 ou 403)
+
+4. Integridade do banco — ON DELETE CASCADE
+Na tabela agio_listings:
+Corrigir FK agent_id para:
+FOREIGN KEY (agent_id) REFERENCES users(id) ON DELETE CASCADE
+Objetivo:
+
+
+evitar dados órfãos
+
+
+permitir remoção segura de usuários
+
+
+Criar migration segura (sem perder dados)
+
+Requisitos finais
+
+
+Nada de breaking changes no frontend
+
+
+TypeScript deve passar sem erros
+
+
+Não usar any
+
+
+Validar tudo antes de chegar no service
+
+
+Manter padrão atual do projeto
+
+
+
+Quando terminar, me informe:
+
+
+endpoints testados
+
+
+exemplos de erro 400 funcionando
+
+
+paginação validada com múltiplos registros
+
+
+
+Se algo não estiver claro, me pergunte antes de implementar.

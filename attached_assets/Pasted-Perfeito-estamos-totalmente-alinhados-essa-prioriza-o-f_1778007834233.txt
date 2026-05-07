@@ -1,0 +1,71 @@
+Perfeito, estamos totalmente alinhados — essa priorização faz sentido e está bem pragmática para sair do MVP com segurança real.
+
+Só quero ajustar alguns pontos pra garantir que não vamos criar dívida técnica ou brechas sutis:
+
+1. IDOR (prioridade máxima — concordo 100%)
+   Concordo com o uso de `agent_id = req.user.id` em todas as rotas.
+
+Sobre o bypass de admin:
+prefiro evitar lógica inline em cada query.
+
+Sugestão:
+
+* Centralizar isso em uma função/helper (ex: `canAccessResource(user, resource)` ou `scopeQueryByUser`)
+* Evita duplicação e erro humano em alguma rota futura esquecer a regra
+
+Exemplo de abordagem:
+
+* agent → filtra por agent_id
+* admin → acesso total (sem duplicar lógica SQL em todo lugar)
+
+2. Validação com Zod (100% de acordo)
+   Aqui eu iria um pouco além:
+
+* Não validar só input, mas também:
+
+  * sanitizar (ex: strings, trim)
+  * garantir que campos não esperados sejam ignorados ou rejeitados
+
+Sugestão:
+
+* schemas por entidade (crm, property, user)
+* reaproveitáveis entre rotas
+
+3. Helmet (rápido e necessário)
+   Totalmente de acordo — baixo esforço, alto impacto.
+
+Se possível, já deixar preparado para depois adicionar:
+
+* CSP (mesmo que básico inicialmente)
+
+4. Concorrência (pequeno ajuste de visão)
+   Concordo que não é crítico agora, mas eu consideraria já deixar preparado:
+
+* pelo menos um `updated_at` no modelo (se ainda não existir)
+* não precisa implementar validação ainda, mas deixar pronto evita refactor depois
+
+5. Audit log (não bloquear agora, mas…)
+   Concordo que pode vir depois, mas eu faria um ajuste:
+
+* já pensar nos pontos onde vamos plugar (delete, status, financeiro)
+* mesmo que não implemente agora, evitar ter que reescrever handlers depois
+
+6. Rate limit
+   Sem objeção — para 1 instância está suficiente.
+
+---
+
+Resumo:
+
+Concordo com a ordem:
+IDOR → Zod → Helmet
+
+Mas com esses ajustes:
+
+* centralizar regra de acesso (evitar repetir SQL)
+* estruturar bem os schemas Zod desde o início
+* já deixar preparado terreno para concorrência e audit log
+
+Se você concordar com esses refinamentos, pode seguir nessa ordem.
+
+Confirma se estamos 100% alinhados assim antes de implementar?

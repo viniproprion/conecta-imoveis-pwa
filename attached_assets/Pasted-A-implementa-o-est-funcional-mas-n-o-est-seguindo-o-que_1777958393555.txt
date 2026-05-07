@@ -1,0 +1,118 @@
+A implementação está funcional, mas não está seguindo o que pedi na estrutura da Agenda.
+
+Preciso de uma correção de UX importante:
+
+---
+
+## ❗ PROBLEMA ATUAL
+
+Hoje:
+
+* “condicionado” e “reprovado” estão misturados dentro da mesma agenda
+* aparecem como variação de card dentro de "Hoje / Próximos"
+
+👉 Isso NÃO é o que eu pedi
+
+---
+
+## ✅ O QUE EU QUERO (CORREÇÃO)
+
+Quero separar a Agenda em páginas (ou tabs) distintas, igual lógica de produto:
+
+### 1. 📅 Agenda (já existe)
+
+* continua com:
+
+  * Hoje
+  * Próximos
+* foco em tarefas do dia
+
+---
+
+### 2. 🟠 Condicionados (NOVA PÁGINA / TAB)
+
+Aqui ficam APENAS clientes condicionados
+
+Cada item deve ter:
+
+* nome do cliente
+* motivos (rating, scr, idade, prazo, compromissos) → como pills clicáveis
+* botão grande:
+
+👉 🔔 Lembrar em: 30 / 60 / 90 dias
+
+Comportamento:
+
+* salva a data automaticamente
+* quando chega a data:
+  👉 esse item aparece na Agenda (Hoje) como prioridade
+
+👉 NÃO mostrar aqui "Hoje / Próximos"
+👉 lista simples só de condicionados
+
+---
+
+### 3. 🔴 Reprovados (NOVA PÁGINA / TAB)
+
+Mesma lógica, separado do resto
+
+Cada item:
+
+* nome do cliente
+* motivo da reprovação (mesmas flags)
+* botão grande:
+
+👉 🔁 Tentar novamente em: 30 / 60 / 90 dias
+
+Comportamento:
+
+* agenda retorno automático
+* quando chegar a data:
+  👉 volta como prioridade na Agenda
+
+---
+
+## ❌ IMPORTANTE
+
+* NÃO misturar condicionado/reprovado com agenda principal
+* NÃO deixar isso só como painel dentro do card
+* NÃO esconder dentro de accordion
+
+👉 tem que ser visualmente separado
+
+---
+
+## 🔧 BACKEND
+
+O que já foi feito está correto:
+
+* status condicionado e reprovado
+* reason_flags
+* next_action_date
+
+👉 NÃO precisa refatorar backend agora
+
+---
+
+## 🎯 OBJETIVO
+
+* deixar claro o funil do corretor
+* evitar confusão visual
+* transformar condicionado/reprovado em pipeline separado
+* fazer o corretor voltar no sistema pelos lembretes
+
+---
+
+Se tiver dúvida:
+
+👉 pense como 3 áreas separadas:
+
+* Agenda (tarefas)
+* Condicionados (em análise)
+* Reprovados (para tentar depois)
+
+---
+
+Isso é ajuste de UX/estrutura, não de lógica.
+
+Prioridade: reorganizar a interface.

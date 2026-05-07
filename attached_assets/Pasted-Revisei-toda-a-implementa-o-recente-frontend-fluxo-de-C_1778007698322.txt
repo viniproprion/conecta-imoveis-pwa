@@ -1,0 +1,96 @@
+Revisei toda a implementação recente (frontend + fluxo de CRM) e, apesar das melhorias de UX e consistência, ainda existem pontos críticos de segurança e integridade de dados que precisam ser tratados no backend antes de considerarmos o sistema realmente robusto.
+
+Resumo direto: o frontend está bem protegido contra erros de usuário, mas a API ainda pode ser explorada diretamente (o que é exatamente o que qualquer atacante faria).
+
+Aqui estão os pontos que considero obrigatórios:
+
+1. Proteção contra race conditions no backend
+   Hoje evitamos múltiplos cliques no frontend, mas isso não impede chamadas paralelas diretas na API.
+
+Exemplo real: múltiplos requests simultâneos de update de status podem sobrescrever estado de forma inconsistente.
+
+Solução:
+
+* Validar estado atual antes de atualizar (ex: não atualizar se já estiver no mesmo status)
+* Ideal: usar controle otimista (updated_at) ou transações no banco
+
+2. Validação forte de input (não confiar no frontend)
+   Atualmente a API aceita payloads sem validação rigorosa.
+
+Risco: envio de campos inválidos ou inesperados (ex: status inválido, role indevido, etc.)
+
+Solução:
+
+* Implementar validação com Zod (ou similar) em todas as rotas mutáveis
+* Exemplo: status deve ser enum fixo (lead, condicionado, aprovado, reprovado)
+
+3. Proteção contra IDOR (acesso indevido entre usuários)
+   Qualquer endpoint que usa apenas ID sem validar ownership é vulnerável.
+
+Risco: um usuário acessar ou modificar dados de outro.
+
+Solução:
+
+* Todas as queries devem incluir o usuário autenticado:
+  WHERE id = ? AND agent_id = currentUser.id
+
+4. Auditoria de ações críticas
+   Hoje não existe rastreabilidade de ações sensíveis.
+
+Risco: não saber quem deletou, alterou ou aprovou algo.
+
+Solução:
+
+* Criar tabela audit_logs com:
+  user_id, action, entity, entity_id, created_at
+* Logar: deletes, mudanças de status, alterações financeiras
+
+5. Rate limit ainda limitado
+   Atual funciona, mas:
+
+* reseta com restart
+* baseado só em IP
+
+Solução (quando escalar):
+
+* migrar para Redis
+* ou combinar IP + userId
+
+6. Tratamento de concorrência em updates rápidos
+   Mesmo com frontend controlado, múltiplas abas ou automações podem gerar conflitos.
+
+Solução:
+
+* debounce ou bloqueio por janela de tempo no backend
+* ou rejeitar updates duplicados muito próximos
+
+7. Segurança HTTP básica (hardening)
+   Ainda não vi proteção como headers de segurança.
+
+Solução:
+
+* adicionar middleware como helmet
+* preparar CSP (Content Security Policy) posteriormente
+
+---
+
+Conclusão técnica:
+
+O sistema hoje está:
+
+* Forte em UX e consistência visual
+* Funcional para uso real inicial
+
+Mas ainda:
+
+* Confia demais no frontend
+* Não protege completamente contra chamadas diretas na API
+* Não tem auditoria nem controle de concorrência robusto
+
+Esses pontos não são teóricos — são exatamente o tipo de vetor que um atacante ou até uso intenso real pode explorar.
+
+---
+
+Quero alinhar contigo antes de seguir:
+
+Você concorda 100% com essa abordagem (principalmente validação no backend + proteção contra IDOR + controle de concorrência), ou vê algum ponto que ajustaria antes da implementação?

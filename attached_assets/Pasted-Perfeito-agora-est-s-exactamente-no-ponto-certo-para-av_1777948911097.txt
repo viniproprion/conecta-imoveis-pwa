@@ -1,0 +1,78 @@
+Perfeito — agora estás exactamente no ponto certo para avançar rápido sem perder foco.
+
+Aqui vai o texto pronto para enviares ao agente 👇
+
+---
+
+Perfeito, o módulo de Ágio ficou exatamente como precisava — simples, rápido e alinhado com uso real. Vamos continuar nessa mesma linha.
+
+Agora quero avançar para o CRM (agenda leve do corretor), e preciso que me guies na implementação do frontend com o mesmo nível de pragmatismo.
+
+Contexto importante:
+
+* Não é um CRM completo
+* Não guarda dados sensíveis de clientes
+* É só uma agenda de negócios
+* O corretor continua usando WhatsApp para tudo
+* O objetivo é retenção (fazer ele voltar todo dia)
+
+Quero que me ajudes a definir e implementar a página `/crm`.
+
+1. Estrutura da página
+   Quero a tua opinião prática:
+
+* Faz mais sentido:
+
+  * lista simples (tipo tarefas)
+  * ou pipeline por status (colunas tipo kanban)?
+
+Lembra: tem que ser rápido e leve, nada complexo.
+
+2. Estrutura de cada item
+   Campos que temos:
+
+* título
+* status (lead, contato, negociação, fechado, perdido)
+* próxima ação (data)
+* correspondente
+* notas
+
+O que deve aparecer no card para ser útil sem poluir?
+
+3. Criação rápida (muito importante)
+   Quero que seja extremamente fácil adicionar um item:
+
+* Melhor abordagem:
+
+  * modal?
+  * inline no topo?
+  * página separada?
+
+O objetivo é: adicionar em menos de 10 segundos.
+
+4. Edição de status
+   Como tu implementarias:
+
+* dropdown?
+* clique direto no badge?
+* arrastar (se for kanban)?
+
+Quero algo rápido, sem fricção.
+
+5. Ordenação inteligente
+   Sugere uma lógica simples:
+
+* itens com próxima ação mais próxima primeiro?
+* status activos antes de fechados?
+
+6. O que NÃO fazer (mantendo a linha do Ágio)
+   Continuamos evitando:
+
+* overengineering
+* múltiplos filtros
+* histórico complexo
+* atividades (por enquanto)
+
+Se achares que algo vai complicar o uso, corta sem dó.
+
+Quero que desenhes primeiro a estrutura da página (UX + componentes), e depois partimos direto para implementação, igual fizemos com Ágio.

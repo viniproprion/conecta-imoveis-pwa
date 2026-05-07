@@ -1,0 +1,153 @@
+Add pull-to-refresh to PropertyList and fix updated_at not showing for owner:
+
+### 1. Fix updated_at not appearing
+
+Problem:
+updated_at is not showing because it's missing or null in some responses.
+
+Fix backend SELECT (ALL property queries):
+
+Ensure updated_at is included:
+
+```sql
+p.updated_at
+```
+
+Make sure it is returned in:
+
+* GET /api/properties
+* GET /api/properties/:id
+
+---
+
+### 2. Ensure backend always sets updated_at
+
+On property creation:
+
+```sql
+updated_at = datetime('now')
+```
+
+On property update:
+
+```sql
+updated_at = datetime('now')
+```
+
+On unit update (IMPORTANT):
+
+After updating unit, also run:
+
+```sql
+UPDATE properties SET updated_at = datetime('now') WHERE id = ?
+```
+
+---
+
+### 3. Frontend safety (PropertyList)
+
+Only show if exists:
+
+```tsx
+{user?.role === "owner" && property.updated_at && (
+  <p className="text-xs text-gray-400">
+    {formatRelativeTime(property.updated_at)}
+  </p>
+)}
+```
+
+---
+
+### 4. Add pull-to-refresh (mobile)
+
+#### State
+
+```ts
+const [isPulling, setIsPulling] = useState(false)
+const [startY, setStartY] = useState(0)
+const [pullDistance, setPullDistance] = useState(0)
+```
+
+---
+
+#### Handlers
+
+```ts
+const handleTouchStart = (e) => {
+  if (window.scrollY === 0) {
+    setStartY(e.touches[0].clientY)
+  }
+}
+
+const handleTouchMove = (e) => {
+  if (!startY) return
+
+  const currentY = e.touches[0].clientY
+  const distance = currentY - startY
+
+  if (distance > 0) {
+    setIsPulling(true)
+    setPullDistance(distance)
+  }
+}
+
+const handleTouchEnd = async () => {
+  if (pullDistance > 80) {
+    await fetchProperties()
+  }
+
+  setIsPulling(false)
+  setPullDistance(0)
+  setStartY(0)
+}
+```
+
+---
+
+### 5. Apply to container
+
+Wrap main list:
+
+```tsx
+<div
+  onTouchStart={handleTouchStart}
+  onTouchMove={handleTouchMove}
+  onTouchEnd={handleTouchEnd}
+>
+```
+
+---
+
+### 6. Pull indicator UI
+
+Above list:
+
+```tsx
+{isPulling && (
+  <div className="text-center text-xs text-gray-400 py-2">
+    {pullDistance > 80 ? "Solte para atualizar" : "Puxe para atualizar"}
+  </div>
+)}
+```
+
+---
+
+### 7. Smooth UX (optional)
+
+Add style:
+
+```tsx
+style={{
+  transform: isPulling ? `translateY(${pullDistance * 0.5}px)` : "translateY(0)",
+  transition: isPulling ? "none" : "transform 0.2s ease"
+}}
+```
+
+---
+
+### RESULT
+
+* Pull down → refresh list
+* Works only at top of page
+* Smooth mobile UX
+* updated_at now appears correctly for owner

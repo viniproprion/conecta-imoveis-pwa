@@ -1,0 +1,26 @@
+# Dependencies — rebuilt inside Docker
+node_modules
+**/node_modules
+
+# Build outputs — rebuilt inside Docker
+**/dist
+**/.tsbuildinfo
+
+# Dev & editor files
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+*.md
+.local
+attached_assets
+
+# Replit-specific
+.replit
+replit.nix
+.replit-artifact
+.cache
+
+# Test scripts
+scripts/src/loadtest.mjs

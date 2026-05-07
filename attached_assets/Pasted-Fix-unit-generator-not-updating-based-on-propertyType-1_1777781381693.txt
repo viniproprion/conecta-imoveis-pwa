@@ -1,0 +1,119 @@
+Fix unit generator not updating based on propertyType:
+
+1. Ensure propertyType state is used correctly
+
+Confirm you have:
+
+const [propertyType, setPropertyType] = useState("")
+
+And the select is wired:
+
+<select value={propertyType} onChange={e => setPropertyType(e.target.value)}>
+2. Make generator UI conditional
+
+Replace current generator section with:
+
+{propertyType === "house" || propertyType === "duplex" ? (
+  <div className="bg-gray-50 border border-gray-200 rounded p-4 space-y-3">
+    <h3 className="text-sm font-semibold text-gray-700">Gerar unidades</h3>
+
+    <div className="grid grid-cols-2 gap-3">
+      <div>
+        <label className={labelClass}>Quantidade</label>
+        <input
+          type="number"
+          value={quantidade}
+          onChange={e => setQuantidade(e.target.value)}
+          min="1"
+          className={inputClass}
+        />
+      </div>
+
+      <div>
+        <label className={labelClass}>Quartos</label>
+        <input
+          type="number"
+          value={quartosPorUnidade}
+          onChange={e => setQuartosPorUnidade(e.target.value)}
+          min="1"
+          className={inputClass}
+        />
+      </div>
+    </div>
+
+    <p className="text-xs text-gray-500">
+      Serão geradas {quantidade || 0} unidades:{" "}
+      {propertyType === "house" ? "Casa" : "Duplex"} 1...
+    </p>
+  </div>
+) : propertyType === "apartment" ? (
+  <div className="bg-gray-50 border border-gray-200 rounded p-4 space-y-3">
+    <h3 className="text-sm font-semibold text-gray-700">Gerar unidades</h3>
+
+    <div className="grid grid-cols-3 gap-3">
+      <div>
+        <label className={labelClass}>Pavimentos</label>
+        <input
+          type="number"
+          value={pavimentos}
+          onChange={e => setPavimentos(e.target.value)}
+          min="1"
+          className={inputClass}
+        />
+      </div>
+
+      <div>
+        <label className={labelClass}>Unid./andar</label>
+        <input
+          type="number"
+          value={unidadesPorAndar}
+          onChange={e => setUnidadesPorAndar(e.target.value)}
+          min="1"
+          className={inputClass}
+        />
+      </div>
+
+      <div>
+        <label className={labelClass}>Torres</label>
+        <input
+          type="text"
+          value={torres}
+          onChange={e => setTorres(e.target.value)}
+          placeholder="A,B"
+          className={inputClass}
+        />
+      </div>
+    </div>
+
+    <p className="text-xs text-gray-500">
+      Ex: A101, A102...
+    </p>
+  </div>
+) : null}
+3. Ensure required states exist
+
+Add:
+
+const [quantidade, setQuantidade] = useState("1")
+const [quartosPorUnidade, setQuartosPorUnidade] = useState("2")
+
+const [pavimentos, setPavimentos] = useState("1")
+const [unidadesPorAndar, setUnidadesPorAndar] = useState("4")
+const [torres, setTorres] = useState("")
+4. Fix submit logic (important)
+
+Inside handleSubmit:
+
+if (propertyType === "house" || propertyType === "duplex") {
+  for (let i = 1; i <= Number(quantidade); i++) {
+    await api.createUnit(propertyId, {
+      label: `${propertyType === "house" ? "Casa" : "Duplex"} ${i}`,
+      status: "available",
+      rooms: Number(quartosPorUnidade) || 2
+    })
+  }
+}
+
+if (propertyType === "apartment") {
+  // mantém lógica atual (pavimentos, torres...)
+}

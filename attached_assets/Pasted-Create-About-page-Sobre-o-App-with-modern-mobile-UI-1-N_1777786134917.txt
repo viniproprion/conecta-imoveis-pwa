@@ -1,0 +1,62 @@
+Create About page (Sobre o App) with modern mobile UI:
+
+1. New page
+
+Create:
+
+src/pages/About.tsx
+2. Layout padrão
+<div className="min-h-screen bg-gray-50 flex justify-center">
+  <div className="w-full max-w-md px-4 py-6 space-y-6">
+3. Header
+<div className="bg-white rounded-2xl p-4 shadow-sm border">
+  <h1 className="text-lg font-semibold">Sobre o App</h1>
+  <p className="text-sm text-gray-500">
+    Plataforma para gestão e venda de imóveis
+  </p>
+</div>
+4. Seção — O que é o app
+<div className="bg-white rounded-2xl p-4 shadow-sm border space-y-2">
+  <h2 className="font-semibold text-gray-800">O que é</h2>
+  <p className="text-sm text-gray-600">
+    Este aplicativo foi criado para facilitar a gestão de imóveis por construtores
+    e o trabalho de corretores na venda de unidades disponíveis.
+  </p>
+</div>
+5. Seção — Como funciona
+<div className="bg-white rounded-2xl p-4 shadow-sm border space-y-2">
+  <h2 className="font-semibold text-gray-800">Como funciona</h2>
+  <ul className="text-sm text-gray-600 space-y-1">
+    <li>• O construtor cadastra imóveis e unidades</li>
+    <li>• Define disponibilidade de cada unidade</li>
+    <li>• Corretores visualizam e reservam unidades</li>
+    <li>• Tudo atualizado em tempo real</li>
+  </ul>
+</div>
+6. Seção — Diferencial
+<div className="bg-white rounded-2xl p-4 shadow-sm border space-y-2">
+  <h2 className="font-semibold text-gray-800">Diferencial</h2>
+  <p className="text-sm text-gray-600">
+    Controle por unidade, atualização rápida e visão clara da disponibilidade,
+    evitando erros e melhorando o processo de venda.
+  </p>
+</div>
+7. Seção — História
+<div className="bg-white rounded-2xl p-4 shadow-sm border space-y-2">
+  <h2 className="font-semibold text-gray-800">Nossa história</h2>
+  <p className="text-sm text-gray-600">
+    O app surgiu da necessidade real de organizar vendas de imóveis e evitar
+    confusões entre unidades disponíveis, reservadas e vendidas.
+  </p>
+</div>
+8. Rodapé
+<p className="text-center text-xs text-gray-400">
+  © 2026 - Todos os direitos reservados
+</p>
+9. Add route
+<Route path="/about" element={<About />} />
+10. Link no menu
+
+Adicionar botão:
+
+👉 “Sobre o app”

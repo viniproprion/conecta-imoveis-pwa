@@ -1,0 +1,113 @@
+Excelente — agora sim o backend está com base sólida de produção.
+
+Audit log com before/after + ip + user_agent foi exatamente a decisão certa. Isso muda completamente sua capacidade de auditoria e debugging.
+
+Sobre os próximos passos, vou ser direto no que realmente traz impacto agora (sem overengineering):
+
+---
+
+1. CSRF — EU IMPLEMENTARIA AGORA
+
+Mesmo com `sameSite=lax`, ainda existe risco em cenários como:
+
+* links maliciosos
+* ataques via navegação induzida
+
+Como você usa sessão via cookie, isso é o próximo vetor real.
+
+Sugestão simples (sem complicar):
+
+* gerar CSRF token por sessão
+* exigir header `x-csrf-token` nas rotas mutáveis (POST, PATCH, DELETE)
+
+Não precisa lib pesada — dá pra implementar leve.
+
+---
+
+2. Brute force — AJUSTE MÍNIMO JÁ AJUDA MUITO
+
+Sem Redis ainda, mas dá pra melhorar bastante:
+
+Hoje:
+→ rate limit por IP
+
+Problema:
+→ atacante pode distribuir ataques (IPs diferentes)
+
+Sugestão leve:
+
+* contador por email/login (em memória mesmo)
+* bloquear após X tentativas por usuário (ex: 5 tentativas / 15min)
+
+Isso já elimina ataque básico.
+
+---
+
+3. Sessão — AQUI TEM UM GANHO GRANDE DE SEGURANÇA
+
+Hoje:
+→ maxAge 7 dias
+
+Sugestão:
+
+* ativar `rolling: true`
+* reduzir janela (ex: 24h ou 48h)
+
+Resultado:
+→ sessão expira se o usuário parar de usar
+→ mais seguro sem afetar UX real
+
+---
+
+4. Audit log — último ajuste (opcional, mas poderoso)
+
+Hoje você salva before/after completo (ótimo).
+
+Melhoria futura:
+
+* salvar também um “diff resumido”
+
+Ex:
+{
+field: "status",
+from: "lead",
+to: "aprovado"
+}
+
+Facilita muito leitura e criação de histórico visual depois.
+
+---
+
+5. Um ponto crítico que você NÃO pode esquecer agora
+
+Verifica isso com atenção:
+
+* `/auth/reset-password`
+* `/auth/verify-email`
+
+Confirma se:
+
+* tokens são hash (SHA-256) no banco (não plain)
+* tokens são uso único
+* tokens expiram corretamente
+
+Se isso já estiver feito → perfeito
+Se não → isso é prioridade igual IDOR
+
+---
+
+Resumo direto de prioridade agora:
+
+1. CSRF → implementar já
+2. Brute force por usuário → simples, já resolve muito
+3. Sessão (rolling + tempo menor)
+4. (Opcional) melhorar audit log com diff
+5. Confirmar segurança dos tokens de auth
+
+---
+
+Se você concordar com essa ordem, eu seguiria:
+
+CSRF → brute force → sessão
+
+Confirma se quer manter essa sequência ou ajustar algo antes de implementar.
